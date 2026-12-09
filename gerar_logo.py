@@ -5,8 +5,8 @@ from pathlib import Path
 PASTA = Path(__file__).resolve().parent
 # cada letra numa grade de 40 de altura, traço de 9 (linha central de 4.5 a 35.5); valor = (largura, desenho)
 GLIFOS = {
-    "P": (48, "M4.5 40V4.5H40Q47.5 4.5 47.5 12V16Q47.5 23.5 40 23.5H17"),  # cortado: a barra do meio não encosta na haste
-    "R": (50, "M4.5 40V4.5H40Q47.5 4.5 47.5 12V16Q47.5 23.5 40 23.5H17M33 23.5L49 40"),
+    "P": (48, "M0 4.5H40Q47.5 4.5 47.5 12V16Q47.5 23.5 40 23.5H4.5V40"),  # corte na lateral: a haste só começa na barra do meio
+    "R": (50, "M0 4.5H40Q47.5 4.5 47.5 12V16Q47.5 23.5 40 23.5H4.5V40M33 23.5L49 40"),
     "I": (9, "M4.5 0V40"),
     "S": (49, "M49 4.5H12Q4.5 4.5 4.5 12V12.5Q4.5 20 12 20H37Q44.5 20 44.5 27.5V28Q44.5 35.5 37 35.5H0"),
     "M": (58, "M4.5 40V4.5L29 29L53.5 4.5V40"),
