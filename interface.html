@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Prisma</title>
+<title>Prisma Trainers</title>
 <style>
 :root{
   --txt:#f4f6ff; --sub:rgba(235,240,255,.62); --line:rgba(255,255,255,.16);
@@ -44,7 +44,7 @@ button{cursor:pointer;border:0;background:none}
 /* barra de título */
 .barra{display:flex;align-items:center;gap:10px;padding:0 4px}
 .marca{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.2px}
-.marca img{height:21px;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+.marca img{height:27px;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
 .espaco{flex:1;height:100%}
 .bj{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;transition:.25s var(--ease)}
 .bj:hover{background:rgba(255,255,255,.18)}
@@ -231,7 +231,7 @@ body.max .corpo{padding:0 14px 14px}
 <div class="app">
   <header class="barra" id="barra">
     <button class="bj" title="Mostrar ou esconder a biblioteca" onclick="alternarLateral()">&#9776;</button>
-    <div class="marca"><img src="logo.svg" alt="Prisma"></div>
+    <div class="marca"><img src="logo.svg" alt="Prisma Trainers"></div>
     <div class="espaco"></div>
     <button class="bj" title="Minimizar" onclick="api().minimizar()">&#8211;</button>
     <button class="bj" id="bMax" title="Maximizar (ou dois cliques na barra)" onclick="alternarMax()">&#9633;</button>
@@ -368,7 +368,7 @@ function desenharPrincipal() {
   const j = jogos.find(x => x.id === selId);
   if (!j) {
     fundo.classList.remove("ativa");
-    el.innerHTML = `<div class="inicio"><div><h1>Bem-vindo ao Prisma</h1>
+    el.innerHTML = `<div class="inicio"><div><h1>Bem-vindo ao Prisma Trainers</h1>
       <p>Adicione um jogo, aponte o trainer do Fling e cadastre os cheats. Depois é só abrir e ligar cada um com um clique.</p>
       <button class="pilula forte" onclick="abrirModal()">+ Adicionar jogo</button></div></div>`;
     return;

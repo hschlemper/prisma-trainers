@@ -1,4 +1,4 @@
-"""Prisma: launcher leve dos trainers do Fling, com botões de cheat (estilo Wand)."""
+"""Prisma Trainers: launcher leve dos trainers do Fling, com botões de cheat (estilo Wand)."""
 import base64, codecs, ctypes, json, mimetypes, os, re, sys, time, uuid
 from pathlib import Path
 
@@ -225,7 +225,7 @@ CDN = "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/{}
 
 def baixar(url, destino, chave=None):
     import urllib.request
-    req = urllib.request.Request(url, headers={"User-Agent": "Prisma"} | ({"Authorization": f"Bearer {chave}"} if chave else {}))
+    req = urllib.request.Request(url, headers={"User-Agent": "PrismaTrainers"} | ({"Authorization": f"Bearer {chave}"} if chave else {}))
     with urllib.request.urlopen(req, timeout=8) as r:
         dados = r.read()
     if destino is None:
@@ -705,7 +705,7 @@ if __name__ == "__main__":
     u32 = ctypes.windll.user32
 
     def trazer_para_frente():
-        h = u32.FindWindowW(None, "Prisma")
+        h = u32.FindWindowW(None, "Prisma Trainers")
         if not h:
             return False
         # o Windows só deixa roubar o foco depois de uma tecla; um toque de Alt libera (truque padrão)
@@ -723,14 +723,14 @@ if __name__ == "__main__":
     if "--trainer" in sys.argv:  # voltou como administrador: espera a cópia antiga fechar e abre o trainer
         inicial = sys.argv[sys.argv.index("--trainer") + 1]
         for _ in range(50):
-            if not u32.FindWindowW(None, "Prisma"):
+            if not u32.FindWindowW(None, "Prisma Trainers"):
                 break
             time.sleep(0.1)
     if trazer_para_frente():  # já estava aberto: não abre outra cópia escondida
         print("  já estava aberto: só trouxe para a frente", flush=True)
         sys.exit()
     import webview
-    janela = webview.create_window("Prisma", str(PASTA / "interface.html"), js_api=Api(),
+    janela = webview.create_window("Prisma Trainers", str(PASTA / "interface.html"), js_api=Api(),
                                    width=1180, height=740, min_size=(520, 420),
                                    frameless=True, easy_drag=False, background_color="#0b0d1a")
 
