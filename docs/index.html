@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prisma Trainers: seus trainers do FLiNG num app bonito</title>
+<meta name="description" content="Launcher leve e grátis para os trainers do FLiNG. Um botão para cada cheat, capas automáticas e visual de vidro. Funciona offline.">
+<link rel="icon" href="prisma.png">
+<meta property="og:title" content="Prisma Trainers">
+<meta property="og:description" content="Seus trainers do FLiNG num app bonito. Grátis e offline.">
+<meta property="og:image" content="tela.jpg">
+<style>
+:root{--txt:#f4f6ff;--sub:rgba(235,240,255,.66);--line:rgba(255,255,255,.14);--ouro1:#ffe59b;--ouro2:#d59a55;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;background:#070814;color:var(--txt);line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+/* fundo: as mesmas manchas de cor do app */
+.fundo{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.fundo i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:flutua 22s ease-in-out infinite alternate}
+.fundo i:nth-child(1){width:620px;height:620px;left:-160px;top:-200px;background:#3d5bff}
+.fundo i:nth-child(2){width:560px;height:560px;right:-180px;top:120px;background:#b04dff;animation-delay:-6s}
+.fundo i:nth-child(3){width:520px;height:520px;left:28%;bottom:-260px;background:#00c2c7;animation-delay:-12s}
+.fundo i:nth-child(4){width:340px;height:340px;right:20%;bottom:12%;background:#ff5d8f;animation-delay:-3s}
+@keyframes flutua{to{transform:translate(60px,40px) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.fundo i{animation:none}}
+
+.vidro{background:linear-gradient(140deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid var(--line);
+  backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 20px 50px rgba(0,0,0,.28)}
+.miolo{width:min(1080px,92vw);margin:0 auto}
+
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+header img{height:38px}
+header nav{display:flex;gap:22px;font-size:15px;color:var(--sub)}
+header nav a:hover{color:var(--txt)}
+
+.heroi{text-align:center;padding:70px 0 40px}
+.heroi img.logo{width:min(560px,86vw);filter:drop-shadow(0 10px 40px rgba(213,154,85,.25))}
+.heroi h1{font-size:clamp(28px,4.4vw,46px);line-height:1.15;letter-spacing:-.5px;margin:34px auto 16px;max-width:760px}
+.heroi p{font-size:clamp(16px,2vw,19px);color:var(--sub);max-width:620px;margin:0 auto 34px}
+.botoes{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.botao{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:999px;font-weight:650;font-size:16px;transition:.35s var(--ease)}
+.botao.ouro{background:linear-gradient(180deg,var(--ouro1),var(--ouro2));color:#2a1a06;box-shadow:0 10px 30px rgba(213,154,85,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.botao:hover{transform:translateY(-2px)}
+.botao:focus-visible{outline:3px solid #7cc4ff;outline-offset:3px}
+.nota{font-size:13px;color:var(--sub);margin-top:14px}
+
+.tela{margin:60px auto 0;padding:10px;border-radius:26px;max-width:1000px}
+.tela img{width:100%;display:block;border-radius:18px}
+
+section{padding:90px 0 0}
+section h2{font-size:clamp(24px,3vw,32px);text-align:center;margin-bottom:10px}
+section .lead{text-align:center;color:var(--sub);margin-bottom:40px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{padding:26px;border-radius:24px}
+.card b{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;margin-bottom:16px;font-size:22px;background:rgba(255,255,255,.12)}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{color:var(--sub);font-size:15px}
+
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;counter-reset:p}
+.passo{padding:26px;border-radius:24px;counter-increment:p}
+.passo::before{content:counter(p);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;margin-bottom:14px;font-weight:700;
+  background:linear-gradient(180deg,var(--ouro1),var(--ouro2));color:#2a1a06}
+.passo h3{font-size:17px;margin-bottom:6px}
+.passo p{color:var(--sub);font-size:15px}
+.passo code{display:block;margin-top:10px;padding:8px 10px}
+code{font-family:"Cascadia Code",Consolas,monospace;font-size:13px;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:7px;word-break:break-all}
+
+.aviso{margin-top:90px;padding:26px 30px;border-radius:24px;display:grid;gap:8px;color:var(--sub);font-size:15px}
+.aviso strong{color:var(--txt)}
+footer{padding:50px 0 40px;text-align:center;color:var(--sub);font-size:14px}
+footer a{text-decoration:underline}
+@media (max-width:640px){header nav{display:none}.heroi{padding-top:40px}}
+</style>
+</head>
+<body>
+<div class="fundo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<div class="miolo">
+  <header>
+    <a href="#"><img src="prisma.png" alt="Prisma Trainers" style="height:34px"></a>
+    <nav><a href="#recursos">Recursos</a><a href="#instalar">Como instalar</a><a href="https://github.com/hschlemper/prisma-trainers">GitHub</a></nav>
+  </header>
+
+  <main>
+    <div class="heroi">
+      <img class="logo" src="logo.svg" alt="Prisma Trainers">
+      <h1>Seus trainers do FLiNG num app bonito</h1>
+      <p>Um botão para cada cheat, capa de cada jogo e nada de janelinha cinza. Grátis, leve e funciona offline.</p>
+      <div class="botoes">
+        <a class="botao ouro" href="https://github.com/hschlemper/prisma-trainers/archive/refs/heads/main.zip">Baixar grátis</a>
+        <a class="botao vidro" href="https://github.com/hschlemper/prisma-trainers">Ver no GitHub</a>
+      </div>
+      <div class="nota">Para Windows 10 e 11</div>
+    </div>
+
+    <div class="tela vidro"><img src="tela.jpg" alt="Tela do Prisma Trainers com a página do Red Dead Redemption 2 e os cheats em cards"></div>
+
+    <section id="recursos">
+      <h2>O que ele faz</h2>
+      <p class="lead">Tudo o que o trainer faz, numa tela só.</p>
+      <div class="grade">
+        <div class="card vidro"><b>⚡</b><h3>Um botão por cheat</h3><p>O Prisma lê a lista direto do trainer. Você liga e desliga com um clique.</p></div>
+        <div class="card vidro"><b>👻</b><h3>Trainer invisível</h3><p>O trainer roda escondido. Você só vê o Prisma, e ele fecha tudo ao sair.</p></div>
+        <div class="card vidro"><b>🖼️</b><h3>Capas automáticas</h3><p>Busca capa, fundo e ícone de cada jogo na Steam e na sua área de trabalho.</p></div>
+        <div class="card vidro"><b>ℹ️</b><h3>Cheats explicados</h3><p>Um botão em cada cheat abre o que ele faz, em português.</p></div>
+        <div class="card vidro"><b>🪟</b><h3>Janela do seu jeito</h3><p>Redimensiona, maximiza em qualquer monitor e encaixa como os outros apps.</p></div>
+        <div class="card vidro"><b>📴</b><h3>Offline e sem conta</h3><p>Sem login e sem servidor. Os trainers ficam no seu PC.</p></div>
+      </div>
+    </section>
+
+    <section id="instalar">
+      <h2>Como instalar</h2>
+      <p class="lead">Leva uns dois minutos.</p>
+      <div class="passos">
+        <div class="passo vidro"><h3>Baixe o Prisma</h3><p>Clique em <b>Baixar grátis</b> e descompacte numa pasta.</p></div>
+        <div class="passo vidro"><h3>Instale o Python</h3><p>Versão 3.12 ou mais nova, em python.org. Depois rode na pasta:<code>pip install --target libs -r requirements.txt</code></p></div>
+        <div class="passo vidro"><h3>Abra e importe</h3><p>Abra o <code>prisma.py</code> e clique em <b>Importar pasta de trainers</b>.</p></div>
+      </div>
+    </section>
+
+    <div class="aviso vidro">
+      <strong>Bom saber</strong>
+      <span>Os trainers não vêm junto: baixe no site oficial do FLiNG.</span>
+      <span>Use só no modo de um jogador. Cheat em modo online pode dar ban.</span>
+      <span>O Prisma Trainers é um projeto independente, sem ligação com o FLiNG nem com o Wand.</span>
+    </div>
+  </main>
+
+  <footer>Feito por <a href="https://github.com/hschlemper">hschlemper</a> · código aberto no <a href="https://github.com/hschlemper/prisma-trainers">GitHub</a></footer>
+</div>
+</body>
+</html>
