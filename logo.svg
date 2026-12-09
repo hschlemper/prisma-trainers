@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -3 334 46" width="334" height="46">
+  <defs>
+    <linearGradient id="prata" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="40">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef1f8"/><stop offset="1" stop-color="#b9c0d3"/>
+    </linearGradient>
+    <linearGradient id="rosa" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffa3cc"/><stop offset="1" stop-color="#e85a9e"/>
+    </linearGradient>
+    <linearGradient id="azul" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f9dff"/><stop offset="1" stop-color="#9ad3ff"/>
+    </linearGradient>
+    <linearGradient id="verde" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7ff5c4"/><stop offset="1" stop-color="#2cc493"/>
+    </linearGradient>
+  </defs>
+  <!-- P R I S M: letras largas, traço reto com cantos levemente arredondados -->
+  <g fill="none" stroke="url(#prata)" stroke-width="9" stroke-linejoin="round">
+    <path d="M4.5 40V4.5H40Q47.5 4.5 47.5 12V16Q47.5 23.5 40 23.5H4.5"/>
+    <path d="M66.5 40V4.5H102Q109.5 4.5 109.5 12V16Q109.5 23.5 102 23.5H66.5M94 23.5L111 40"/>
+    <path d="M128.5 0V40"/>
+    <path d="M196 4.5H155Q147.5 4.5 147.5 12V12.5Q147.5 20 155 20H185Q192.5 20 192.5 27.5V28Q192.5 35.5 185 35.5H144"/>
+    <path d="M213.5 40V4.5L240 30L266.5 4.5V40"/>
+  </g>
+  <!-- o A é o prisma: três faces que se encontram num ponto baixo, dando volume -->
+  <g stroke-linejoin="round">
+    <path d="M304 0L277 40L304 28Z" fill="url(#rosa)"/>
+    <path d="M304 0L331 40L304 28Z" fill="url(#azul)"/>
+    <path d="M277 40H331L304 28Z" fill="url(#verde)"/>
+    <path d="M304 0L304 28" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+# dados de cada PC: biblioteca, preferências (inclui a chave do SteamGridDB), log e imagens baixadas
+biblioteca.json
+janela.json
+prisma.log
+capas/
+# bibliotecas instaladas localmente (pip install -r requirements.txt)
+libs/
+__pycache__/

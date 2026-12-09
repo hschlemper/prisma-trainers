@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prisma</title>
+<style>
+:root{
+  --txt:#f4f6ff; --sub:rgba(235,240,255,.62); --line:rgba(255,255,255,.16);
+  --accent:#7cc4ff; --accent2:#b78cff; --on:#5ef0b0;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;color:var(--txt);background:#070814;user-select:none;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+
+/* fundo vivo: o vidro precisa de cor atrás para parecer vidro */
+.fundo{position:fixed;inset:0;z-index:0;overflow:hidden}
+.fundo i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;animation:flutua 26s var(--ease) infinite alternate}
+.fundo i:nth-child(1){width:560px;height:560px;left:-120px;top:-160px;background:#3d5bff}
+.fundo i:nth-child(2){width:520px;height:520px;right:-140px;top:80px;background:#b04dff;animation-duration:32s}
+.fundo i:nth-child(3){width:460px;height:460px;left:30%;bottom:-220px;background:#00c2c7;animation-duration:22s}
+.fundo i:nth-child(4){width:300px;height:300px;right:22%;bottom:10%;background:#ff5d8f;opacity:.45;animation-duration:38s}
+.fundo .capa-fundo{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.4);opacity:0;transition:opacity .8s var(--ease)}
+.fundo .capa-fundo.ativa{opacity:.55}
+@keyframes flutua{to{transform:translate(90px,60px) scale(1.15)}}
+
+/* vidro líquido */
+.vidro{
+  position:relative;isolation:isolate;
+  background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.08));
+  backdrop-filter:blur(30px) saturate(180%);
+  border:1px solid var(--line);border-radius:28px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 30px rgba(255,255,255,.04),0 24px 60px rgba(0,0,0,.35);
+}
+.vidro::before{ /* brilho especular no alto, como no iOS */
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.22),transparent 55%);
+}
+
+.app{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:52px 1fr;padding:0 14px 14px}
+
+/* barra de título */
+.barra{display:flex;align-items:center;gap:10px;padding:0 4px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.2px}
+.marca img{height:17px;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+.espaco{flex:1;height:100%}
+.bj{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;transition:.25s var(--ease)}
+.bj:hover{background:rgba(255,255,255,.18)}
+.bj.x:hover{background:#ff5f6d}
+
+.corpo{display:grid;grid-template-columns:290px 1fr;gap:14px;min-height:0;transition:grid-template-columns .45s var(--ease),gap .45s var(--ease)}
+.lateral{transition:transform .45s var(--ease),opacity .35s;overflow:hidden}
+
+/* gaveta: recolhida some para a esquerda; em janela estreita vira gaveta por cima do conteúdo */
+body.recolhida .corpo{grid-template-columns:0px 1fr;gap:0}
+body.recolhida .lateral{transform:translateX(-110%);opacity:0;pointer-events:none}
+.veu-lateral{display:none}
+@media (max-width:860px){
+  .corpo{grid-template-columns:1fr !important;gap:0 !important}  /* a gaveta sai do fluxo: o conteúdo ocupa tudo */
+  .lateral{position:fixed;z-index:6;top:58px;left:14px;bottom:14px;width:290px}
+  body:not(.gaveta) .lateral{transform:translateX(-120%);opacity:0;pointer-events:none}
+  body.gaveta .veu-lateral{display:block;position:fixed;inset:0;z-index:5;background:rgba(5,6,15,.35);backdrop-filter:blur(3px)}
+  /* a gaveta é a própria barra lateral: aparece mesmo se ela estava recolhida no modo largo */
+  body.gaveta .lateral{transform:none !important;opacity:1 !important;pointer-events:auto !important}
+  .barra{position:relative;z-index:7}  /* o ☰ fica clicável por cima do véu */
+  .heroi{padding:24px 22px 18px;gap:18px;min-height:0}
+  .heroi .capa{width:92px;height:122px;font-size:30px}
+  .heroi h1{font-size:26px}
+  .secao,.cheats{padding-left:22px;padding-right:22px}
+}
+@media (max-width:600px){ .heroi .capa{display:none} }
+
+.alca{position:fixed;z-index:30}
+body.max .alca{display:none}
+body.max .app{padding:0 0 0}
+body.max .barra{padding:0 14px}
+body.max .corpo{padding:0 14px 14px}
+.barra{cursor:default}
+
+/* lateral */
+.lateral{display:flex;flex-direction:column;padding:16px;gap:12px;min-height:0}
+.busca{width:100%;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.07);outline:none}
+.busca::placeholder{color:var(--sub)}
+.lista{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:0 -6px;padding:0 6px}
+.lista::-webkit-scrollbar,.cheats::-webkit-scrollbar{width:6px}
+.lista::-webkit-scrollbar-thumb,.cheats::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:9px}
+.item{display:flex;align-items:center;gap:12px;padding:9px;border-radius:18px;text-align:left;transition:.3s var(--ease);border:1px solid transparent}
+.item:hover{background:rgba(255,255,255,.08)}
+.item.sel{background:rgba(255,255,255,.16);border-color:var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.mini{width:44px;height:44px;border-radius:13px;flex:none;background-size:cover;background-position:center;display:grid;place-items:center;font-weight:700;font-size:15px}
+.item div{min-width:0}
+.item strong{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{color:var(--sub);font-size:12px}
+.vazio-lista{color:var(--sub);font-size:13px;text-align:center;padding:30px 10px;line-height:1.5}
+
+.pilula{padding:12px 20px;border-radius:999px;font-weight:600;transition:.3s var(--ease);border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 24px rgba(0,0,0,.25)}
+.pilula:hover{transform:translateY(-1px) scale(1.02);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.12))}
+.pilula:active{transform:scale(.97)}
+.pilula.forte{background:linear-gradient(180deg,#8fd0ff,#5a8dff);color:#071028;border-color:rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 30px rgba(90,141,255,.45)}
+.pilula.perigo:hover{background:rgba(255,95,109,.35)}
+
+/* principal */
+/* a página do jogo rola inteira: o cabeçalho sobe e a faixa "Cheats" gruda no topo */
+.principal{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden}
+.principal::-webkit-scrollbar{width:6px}
+.principal::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:9px}
+.heroi{position:relative;padding:34px 34px 26px;display:flex;align-items:flex-end;gap:26px;min-height:230px;border-radius:28px 28px 0 0;overflow:hidden}
+.heroi .capa{width:132px;height:176px;border-radius:20px;flex:none;background-size:cover;background-position:center;display:grid;place-items:center;font-size:44px;font-weight:700;
+  box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4);border:1px solid var(--line)}
+.heroi h1{font-size:38px;font-weight:700;letter-spacing:-.5px;line-height:1.05;margin-bottom:8px}
+.heroi p{color:var(--sub);margin-bottom:18px;font-size:14px}
+.acoes{display:flex;gap:10px;flex-wrap:wrap}
+.status{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.25);font-size:12px;color:var(--sub);margin-bottom:12px}
+.status i{width:8px;height:8px;border-radius:50%;background:#8a8fa8}
+.status.ok i{background:var(--on);box-shadow:0 0 10px var(--on)}
+
+.heroi{flex:none}
+/* arte larga do jogo atrás do cabeçalho, sumindo para baixo */
+.heroi .arte{position:absolute;inset:0;background-size:cover;background-position:center 25%;opacity:.6;
+  -webkit-mask-image:linear-gradient(180deg,#000 35%,transparent 100%);mask-image:linear-gradient(180deg,#000 35%,transparent 100%)}
+.heroi>*:not(.arte){position:relative}
+.heroi h1,.heroi p,.local b{text-shadow:0 2px 14px rgba(0,0,0,.75)}
+.heroi>div:last-child{min-width:0;flex:1}
+/* local do jogo, como no Wand */
+.local{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:var(--sub);min-width:0}
+.local b{font-weight:600;color:var(--tx,#fff);white-space:nowrap}
+.local code{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 10px;border-radius:9px;background:rgba(0,0,0,.28);font-family:inherit}
+.local .pilula{padding:5px 12px;font-size:12px;white-space:nowrap}
+.mini.ico{box-shadow:none !important;border:0 !important;border-radius:0 !important;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+/* botão "i" e janelinha com a descrição do cheat */
+.dica{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font:italic 700 13px Georgia,serif;color:var(--sub);
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);cursor:pointer;transition:.25s var(--ease)}
+.dica:hover,.dica:focus-visible{color:#fff;background:rgba(124,196,255,.35);outline:none}
+.dica-janela{width:min(440px,92vw)}
+.dica-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.dica-topo h2{margin-bottom:8px}
+.dica-topo .tecla{margin-top:4px;white-space:nowrap}
+.dica-tipo{display:inline-block;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;margin-bottom:14px;background:rgba(94,240,176,.18);color:#bff8de}
+.dica-tipo.acao{background:rgba(255,126,182,.2);color:#ffd0e4}
+.dica-janela p{line-height:1.65;font-size:15px}
+.dica-janela small{display:block;margin-top:12px;color:var(--sub);font-size:12px;line-height:1.5}
+/* galeria de capas */
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-height:52vh;overflow:auto;padding:2px}
+.galeria.larga{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.galeria button{border-radius:12px;overflow:hidden;border:2px solid transparent;transition:.25s var(--ease);aspect-ratio:2/3;background:rgba(0,0,0,.25)}
+.galeria.larga button{aspect-ratio:96/31}
+.galeria button:hover{border-color:rgba(124,196,255,.9);transform:translateY(-2px)}
+.galeria img{width:100%;height:100%;object-fit:cover;display:block}
+.abas{display:flex;gap:8px;margin-bottom:14px}
+.abas .pilula.sel{background:rgba(124,196,255,.35)}
+.secao{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 34px 12px;flex:none}
+
+/* barrinha compacta: aparece quando o cabeçalho grande sai da tela */
+.fixa{position:sticky;top:0;height:0;z-index:4;flex:none}
+.compacta{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 14px;
+  background:linear-gradient(180deg,rgba(26,28,66,.82),rgba(26,28,66,.6));backdrop-filter:blur(26px) saturate(170%);
+  border-bottom:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 30px rgba(0,0,0,.28);
+  border-radius:28px 28px 0 0;transform:translateY(-105%);opacity:0;pointer-events:none;transition:transform .4s var(--ease),opacity .3s}
+.principal.rolou .compacta{transform:none;opacity:1;pointer-events:auto}
+.compacta .mini{width:38px;height:38px;border-radius:11px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.compacta .cn{flex:1;min-width:0}
+.compacta strong{display:block;font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compacta small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
+.compacta small i{width:7px;height:7px;border-radius:50%;background:#8a8fa8}
+.compacta small.ok i{background:var(--on);box-shadow:0 0 8px var(--on)}
+.compacta .acoes{flex-wrap:nowrap;gap:8px}
+.compacta .pilula{padding:8px 15px;font-size:13px;white-space:nowrap}
+@media (max-width:640px){ .compacta .sec{display:none} }
+.secao h2{font-size:15px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:1.2px}
+.secao span{font-size:12px;color:var(--sub)}
+.cheats{flex:none;padding:0 34px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-content:start}
+.cheat{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:22px;text-align:left;transition:.35s var(--ease);
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.cheat:hover{background:rgba(255,255,255,.13);transform:translateY(-2px)}
+.cheat:active{transform:scale(.98)}
+.cheat.on{background:linear-gradient(140deg,rgba(94,240,176,.22),rgba(124,196,255,.12));border-color:rgba(94,240,176,.45)}
+.cheat .nome{flex:1;font-weight:600;line-height:1.25}
+.info{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;font-weight:400;color:var(--sub);margin-top:4px;line-height:1.4}
+.exec{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:16px;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.cheat.pulso{animation:pulso .6s var(--ease)}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(124,196,255,.7)}100%{box-shadow:0 0 0 18px rgba(124,196,255,0)}}
+.cheat .nome .tecla{display:table}
+.tecla{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.3);color:var(--sub);border:1px solid rgba(255,255,255,.1)}
+.chave{width:48px;height:28px;border-radius:999px;flex:none;position:relative;background:rgba(255,255,255,.16);transition:.35s var(--ease);box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+.chave::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:.35s var(--ease)}
+.cheat.on .chave{background:var(--on)}
+.cheat.on .chave::after{left:23px}
+.sem-cheats{grid-column:1/-1;color:var(--sub);text-align:center;padding:40px;line-height:1.6}
+
+.inicio{flex:1;display:grid;place-items:center;text-align:center;padding:40px}
+.inicio h1{font-size:34px;margin-bottom:10px}
+.inicio p{color:var(--sub);max-width:420px;line-height:1.6;margin:0 auto 22px}
+
+/* modal */
+.veu{position:fixed;inset:0;z-index:10;background:rgba(5,6,15,.45);backdrop-filter:blur(6px);display:grid;place-items:center;opacity:0;pointer-events:none;transition:.3s var(--ease)}
+.veu.aberto{opacity:1;pointer-events:auto}
+.modal{width:min(640px,92vw);max-height:88vh;overflow:auto;padding:28px;transform:scale(.94) translateY(10px);transition:.4s var(--ease)}
+.veu.aberto .modal{transform:none}
+.modal h2{font-size:22px;margin-bottom:18px}
+.campo{margin-bottom:14px}
+.campo label{display:block;font-size:12px;font-weight:600;color:var(--sub);margin:0 0 6px 4px;text-transform:uppercase;letter-spacing:.8px}
+.campo .linha{display:flex;gap:8px}
+.campo input,.campo textarea{width:100%;padding:11px 15px;border-radius:15px;border:1px solid var(--line);background:rgba(0,0,0,.22);outline:none;transition:.25s}
+.campo input:focus,.campo textarea:focus{border-color:rgba(124,196,255,.7);box-shadow:0 0 0 3px rgba(124,196,255,.18)}
+.campo textarea{min-height:150px;resize:vertical;font-family:"Cascadia Code",Consolas,monospace;font-size:13px;line-height:1.6}
+.campo small{display:block;color:var(--sub);font-size:12px;margin:6px 0 0 4px;line-height:1.5}
+.pilula.peq{padding:9px 16px;font-size:13px;white-space:nowrap}
+.rodape{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.rodape .esq{margin-right:auto}
+
+.aviso{position:fixed;left:50%;bottom:26px;z-index:20;transform:translate(-50%,30px);opacity:0;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:600;transition:.4s var(--ease);pointer-events:none}
+.aviso.ver{opacity:1;transform:translate(-50%,0)}
+.aviso.erro{background:linear-gradient(140deg,rgba(255,95,109,.4),rgba(255,95,109,.2))}
+</style>
+</head>
+<body>
+<div class="fundo"><i></i><i></i><i></i><i></i><div class="capa-fundo" id="capaFundo"></div></div>
+<!-- alças de redimensionar: o número é a borda que o Windows deve puxar -->
+<div class="alca" data-ht="12" style="top:0;left:8px;right:8px;height:5px;cursor:n-resize"></div>
+<div class="alca" data-ht="15" style="bottom:0;left:8px;right:8px;height:5px;cursor:s-resize"></div>
+<div class="alca" data-ht="10" style="left:0;top:8px;bottom:8px;width:5px;cursor:w-resize"></div>
+<div class="alca" data-ht="11" style="right:0;top:8px;bottom:8px;width:5px;cursor:e-resize"></div>
+<div class="alca" data-ht="13" style="top:0;left:0;width:10px;height:10px;cursor:nw-resize"></div>
+<div class="alca" data-ht="14" style="top:0;right:0;width:10px;height:10px;cursor:ne-resize"></div>
+<div class="alca" data-ht="16" style="bottom:0;left:0;width:10px;height:10px;cursor:sw-resize"></div>
+<div class="alca" data-ht="17" style="bottom:0;right:0;width:14px;height:14px;cursor:se-resize"></div>
+
+<div class="app">
+  <header class="barra" id="barra">
+    <button class="bj" title="Mostrar ou esconder a biblioteca" onclick="alternarLateral()">&#9776;</button>
+    <div class="marca"><img src="logo.svg" alt="Prisma"></div>
+    <div class="espaco"></div>
+    <button class="bj" title="Minimizar" onclick="api().minimizar()">&#8211;</button>
+    <button class="bj" id="bMax" title="Maximizar (ou dois cliques na barra)" onclick="alternarMax()">&#9633;</button>
+    <button class="bj x" title="Fechar" onclick="api().fechar()">&#10005;</button>
+  </header>
+
+  <div class="veu-lateral" onclick="alternarLateral(false)"></div>
+  <div class="corpo">
+    <aside class="lateral vidro">
+      <input class="busca" id="busca" placeholder="Buscar jogo" oninput="desenharLista()">
+      <div class="lista" id="lista"></div>
+      <button class="pilula forte" onclick="abrirModal()">+ Adicionar jogo</button>
+      <button class="pilula" onclick="importarPasta()">Importar pasta de trainers</button>
+    </aside>
+    <main class="principal vidro" id="principal"></main>
+  </div>
+</div>
+
+<div class="veu" id="veu" onclick="if(event.target===this)fecharModal()">
+  <form class="modal vidro" id="form" onsubmit="salvarJogo(event)">
+    <h2 id="tituloModal">Adicionar jogo</h2>
+    <div class="campo"><label>Nome do jogo</label><input id="fNome" required placeholder="Ex.: Red Dead Redemption 2"></div>
+    <div class="campo"><label>Trainer do Fling (.exe)</label>
+      <div class="linha"><input id="fTrainer" required placeholder="D:\Games\..."><button type="button" class="pilula peq" onclick="procurar('fTrainer','exe')">Procurar</button></div></div>
+    <div class="campo"><label>Jogo (.exe ou link steam://)</label>
+      <div class="linha"><input id="fJogo" placeholder="Opcional: sem ele, o botão Jogar abre só o trainer"><button type="button" class="pilula peq" onclick="procurar('fJogo','exe')">Procurar</button></div>
+      <small>Jogo da Steam: use <b>steam://rungameid/NÚMERO</b> (o número está na loja da Steam).</small></div>
+    <div class="campo"><label>Capa (imagem)</label>
+      <div class="linha"><input id="fCapa" placeholder="O Prisma busca sozinho na Steam"><button type="button" class="pilula peq" onclick="procurar('fCapa','imagem')">Procurar</button></div>
+      <div class="linha" style="margin-top:8px">
+        <button type="button" class="pilula peq" onclick="sugerirDeNovo()">Buscar na Steam de novo</button>
+        <button type="button" class="pilula peq" onclick="abrirGaleria('capa')">Escolher no SteamGridDB</button></div></div>
+    <div class="campo"><label style="display:flex;align-items:center">Cheats: um por linha, nome = tecla
+      <button type="button" class="pilula peq" style="margin-left:auto;text-transform:none;letter-spacing:0" onclick="lerTrainer()">Ler do trainer</button></label>
+      <textarea id="fCheats" spellcheck="false" placeholder="Vida infinita = Num 1&#10;Munição infinita = Num 2&#10;Dinheiro máximo = Ctrl+Num 3&#10;Ativar trainer = F1"></textarea>
+      <small>Ao escolher o trainer, o Prisma lê a lista sozinho. Pode traduzir os nomes à vontade; só não mude a tecla.</small></div>
+    <div class="rodape">
+      <button type="button" class="pilula perigo esq" id="bExcluir" onclick="excluir()">Excluir jogo</button>
+      <button type="button" class="pilula" onclick="fecharModal()">Cancelar</button>
+      <button class="pilula forte">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<div class="veu" id="veuGaleria" onclick="if(event.target===this)fecharGaleria()">
+  <div class="modal vidro" style="width:min(820px,94vw)">
+    <h2>SteamGridDB</h2>
+    <div id="semChave">
+      <p style="color:var(--sub);line-height:1.6;margin-bottom:14px">O SteamGridDB pede uma chave grátis. Entre no site com a sua conta da Steam, copie a chave da página de API e cole aqui. Ela fica salva só neste PC.</p>
+      <div class="campo"><div class="linha"><input id="fChave" placeholder="Cole a chave da API aqui">
+        <button type="button" class="pilula peq" onclick="api().abrir_sgdb()">Pegar a chave</button>
+        <button type="button" class="pilula peq forte" onclick="salvarChave()">Salvar</button></div></div>
+    </div>
+    <div id="comChave">
+      <div class="abas"><button class="pilula peq" id="abaCapa" onclick="abrirGaleria('capa')">Capas</button>
+        <button class="pilula peq" id="abaFundo" onclick="abrirGaleria('fundo')">Fundos</button></div>
+      <div class="galeria" id="galeria"></div>
+    </div>
+    <div class="rodape"><button type="button" class="pilula" onclick="fecharGaleria()">Fechar</button></div>
+  </div>
+</div>
+
+<div class="veu" id="veuDica" onclick="if(event.target===this)fecharDica()">
+  <div class="modal vidro dica-janela">
+    <div class="dica-topo"><h2 id="dNome"></h2><span class="tecla" id="dTecla"></span></div>
+    <div class="dica-tipo" id="dTipo"></div>
+    <p id="dTexto"></p>
+    <small id="dOrig"></small>
+    <div class="rodape"><button type="button" class="pilula" onclick="fecharDica()">Fechar</button></div>
+  </div>
+</div>
+
+<div class="aviso vidro" id="aviso"></div>
+
+<script>
+const api = () => window.pywebview.api;
+let jogos = [], selId = null, editId = null;
+const capas = {}, fundos = {}, icones = {}, ligados = {}, abertos = {};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iniciais = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]).join("").toUpperCase();
+const corDe = n => { let h=0; for (const c of n) h=(h*31+c.charCodeAt(0))%360; return `linear-gradient(140deg,hsl(${h} 80% 60%),hsl(${(h+50)%360} 75% 45%))`; };
+// ícone do jogo (o mesmo da área de trabalho) nos ícones pequenos; sem ele, a capa
+const fundoMini = j => icones[j.id] ? `background:url('${icones[j.id]}') center/contain no-repeat` : fundoCapa(j);
+const fundoCapa = j => capas[j.id] ? `background-image:url('${capas[j.id]}')` : `background:${corDe(j.nome)}`;
+
+function avisar(txt, erro) {
+  const a = document.getElementById("aviso");
+  a.textContent = txt; a.className = "aviso vidro ver" + (erro ? " erro" : "");
+  clearTimeout(a.t); a.t = setTimeout(() => a.className = "aviso vidro", 2600);
+}
+async function tentar(fn, ok) {
+  try { const r = await fn(); if (ok) avisar(ok); return r; }
+  catch (e) { avisar(e.message || String(e), true); throw e; }
+}
+
+async function carregar() {
+  jogos = await api().listar();
+  await Promise.all(jogos.map(async j => { capas[j.id] = j.capa ? await api().capa(j.capa) : null;
+                                         fundos[j.id] = j.fundo ? await api().capa(j.fundo) : null;
+                                         icones[j.id] = j.icone ? await api().capa(j.icone) : null; }));
+  if (!jogos.some(j => j.id === selId)) selId = jogos[0]?.id ?? null;
+  desenharLista(); desenharPrincipal();
+}
+
+function desenharLista() {
+  const q = document.getElementById("busca").value.toLowerCase();
+  const vis = jogos.filter(j => j.nome.toLowerCase().includes(q));
+  document.getElementById("lista").innerHTML = vis.length ? vis.map(j => `
+    <button class="item ${j.id===selId?"sel":""}" onclick="selecionar('${j.id}')">
+      <span class="mini ${icones[j.id]?"ico":""}" style="${fundoMini(j)}">${capas[j.id] || icones[j.id] ? "" : esc(iniciais(j.nome))}</span>
+      <div><strong>${esc(j.nome)}</strong><small>${j.cheats.length} cheat${j.cheats.length===1?"":"s"}</small></div>
+    </button>`).join("")
+    : `<div class="vazio-lista">${jogos.length ? "Nenhum jogo com esse nome." : "Sua biblioteca está vazia.<br>Adicione o primeiro trainer."}</div>`;
+}
+
+function selecionar(id) { selId = id; document.body.classList.remove("gaveta"); principal.scrollTop = 0; desenharLista(); desenharPrincipal(); }
+
+// os mesmos botões no cabeçalho grande e na barrinha; "sec" some na barrinha quando a janela é estreita
+const acoes = j => (abertos[j.id] ? `
+  <button class="pilula sec" onclick="verTrainer()">${vendo[j.id] ? "Esconder trainer" : "Ver trainer"}</button>
+  <button class="pilula perigo" onclick="fecharTrainer()">Desligar cheats</button>` : `
+  <button class="pilula forte" onclick="jogar(true)">&#9654;&nbsp; Jogar</button>
+  ${j.jogo ? `<button class="pilula sec" onclick="jogar(false)">Só os cheats</button>` : ""}`) +
+  `<button class="pilula sec" onclick="abrirModal('${j.id}')">Editar</button>`;
+
+function marcarRolagem() {
+  const h = principal.querySelector(".heroi");
+  principal.classList.toggle("rolou", !!h && principal.scrollTop > h.offsetHeight - 50);
+}
+principal.addEventListener("scroll", marcarRolagem);
+
+function desenharPrincipal() {
+  const el = document.getElementById("principal"), fundo = document.getElementById("capaFundo");
+  const j = jogos.find(x => x.id === selId);
+  if (!j) {
+    fundo.classList.remove("ativa");
+    el.innerHTML = `<div class="inicio"><div><h1>Bem-vindo ao Prisma</h1>
+      <p>Adicione um jogo, aponte o trainer do Fling e cadastre os cheats. Depois é só abrir e ligar cada um com um clique.</p>
+      <button class="pilula forte" onclick="abrirModal()">+ Adicionar jogo</button></div></div>`;
+    return;
+  }
+  const arte = fundos[j.id] || capas[j.id];
+  fundo.style.backgroundImage = arte ? `url('${arte}')` : "";
+  fundo.classList.toggle("ativa", !!arte);
+  const pasta = j.pasta || (/\.exe$/i.test(j.jogo || "") ? j.jogo.replace(/[\\/][^\\/]*$/, "") : "");
+  const lig = ligados[j.id] ||= {};
+  el.innerHTML = `
+    <div class="fixa"><div class="compacta">
+      <span class="mini ${icones[j.id]?"ico":""}" style="${fundoMini(j)}">${capas[j.id] || icones[j.id] ? "" : esc(iniciais(j.nome))}</span>
+      <div class="cn"><strong>${esc(j.nome)}</strong>
+        <small class="${abertos[j.id]?"ok":""}"><i></i>${abertos[j.id] ? "Cheats prontos" : "Cheats desligados"}</small></div>
+      <div class="acoes">${acoes(j)}</div>
+    </div></div>
+    <section class="heroi">
+      ${fundos[j.id] ? `<div class="arte" style="background-image:url('${fundos[j.id]}')"></div>` : ""}
+      <div class="capa" style="${fundoCapa(j)}">${capas[j.id] ? "" : esc(iniciais(j.nome))}</div>
+      <div>
+        <div class="status ${abertos[j.id]?"ok":""}"><i></i>${abertos[j.id] ? "Cheats prontos (trainer rodando escondido)" : "Cheats desligados"}</div>
+        <h1>${esc(j.nome)}</h1>
+        <p>${abertos[j.id] ? "Use os cheats abaixo. O trainer fecha junto com o Prisma." : j.jogo ? "Jogar abre o jogo e liga os cheats." : "Sem jogo cadastrado: Jogar só liga os cheats."}</p>
+        <div class="acoes">${acoes(j)}</div>
+        <div class="local"><b>Local do jogo</b>
+          <code title="${esc(pasta)}">${pasta ? esc(pasta) : "não definido"}</code>
+          ${pasta ? `<button class="pilula" onclick="localDoJogo('abrir')">Abrir pasta</button>` : ""}
+          <button class="pilula" onclick="localDoJogo('trocar')">${pasta ? "Trocar" : "Escolher"}</button></div>
+      </div>
+    </section>
+    <div class="secao"><h2>Cheats</h2><span>${abertos[j.id] ? "Clique para ligar ou desligar" : "Clique em Jogar para ligar os cheats"}</span></div>
+    <div class="cheats">${j.cheats.length ? j.cheats.map((c,i) => `
+      <button class="cheat ${c.tipo==="acao"?"acao":""} ${lig[i]?"on":""}" id="ch${i}" onclick="cheat(${i})">
+        <div class="nome">${esc(c.nome)}<span class="tecla">${esc(c.tecla)}</span></div>
+        <span class="dica" role="button" tabindex="0" aria-label="O que este cheat faz" title="O que este cheat faz"
+          onclick="event.stopPropagation();descrever(${i})" onkeydown="if(event.key==='Enter'){event.stopPropagation();event.preventDefault();descrever(${i})}">i</span>
+        ${c.tipo==="acao" ? `<span class="exec">&#9889;</span>` : `<span class="chave"></span>`}
+      </button>`).join("") : `<div class="sem-cheats">Nenhum cheat cadastrado.<br>Clique em Editar e depois em Ler do trainer.</div>`}
+    </div>`;
+  marcarRolagem();  // redesenhar (ligar um cheat) não pode esconder a barrinha
+}
+
+const vendo = {};
+async function jogar(comJogo) {
+  const r = await tentar(() => api().jogar(selId, comJogo));
+  if (r === "reabrindo") return avisar("Confirme o aviso do Windows: o Prisma volta como administrador");
+  avisar("Ligando os cheats"); ligados[selId] = {}; setTimeout(conferirTrainers, 800);
+}
+async function verTrainer() { vendo[selId] = await api().ver_trainer(selId, !vendo[selId]); desenharPrincipal(); }
+async function fecharTrainer() { await tentar(() => api().fechar_trainer(selId), "Cheats desligados"); ligados[selId] = {}; conferirTrainers(); }
+
+// o estado do trainer vem do processo real, não de um palpite
+async function conferirTrainers() {
+  let mudou = false;
+  for (const j of jogos) {
+    const a = await api().trainer_aberto(j.id);
+    if (!!abertos[j.id] !== a) { abertos[j.id] = a; mudou = true; if (!a) { ligados[j.id] = {}; vendo[j.id] = false; } }
+  }
+  if (mudou) desenharPrincipal();
+}
+setInterval(() => window.pywebview && jogos.length && conferirTrainers(), 2000);
+
+async function cheat(i) {
+  const j = jogos.find(x => x.id === selId), c = j.cheats[i];
+  await tentar(() => api().cheat(c.tecla));
+  if (c.tipo === "acao") {
+    const el = document.getElementById("ch" + i);
+    if (/desligar tudo|disable all/i.test(c.nome)) { ligados[j.id] = {}; desenharPrincipal(); }
+    else { el.classList.remove("pulso"); void el.offsetWidth; el.classList.add("pulso"); }
+    return avisar(`${c.nome}: executado`);
+  }
+  const lig = ligados[j.id] ||= {};
+  lig[i] = !lig[i]; desenharPrincipal();
+  avisar(`${c.nome}: ${lig[i] ? "ligado" : "desligado"}`);
+}
+
+function abrirModal(id) {
+  editId = id || null;
+  const j = jogos.find(x => x.id === id) || {nome:"", trainer:"", jogo:"", capa:"", cheats:[]};
+  document.getElementById("tituloModal").textContent = id ? "Editar jogo" : "Adicionar jogo";
+  fNome.value = j.nome; fTrainer.value = j.trainer; fJogo.value = j.jogo || ""; fCapa.value = j.capa || "";
+  fCheats.value = j.cheats.map(c => `${c.nome} = ${c.tecla}`).join("\n");
+  bExcluir.style.display = id ? "" : "none";
+  veu.classList.add("aberto"); setTimeout(() => fNome.focus(), 50);
+}
+function fecharModal() { veu.classList.remove("aberto"); }
+
+async function procurar(campo, tipo) {
+  const r = await api().escolher_arquivo(tipo);
+  if (!r) return;
+  document.getElementById(campo).value = r;
+  if (campo === "fTrainer") await lerTrainer(!fCheats.value.trim());
+}
+
+async function lerTrainer(preencher = true) {
+  if (!fTrainer.value.trim()) return avisar("Escolha o trainer primeiro", true);
+  const r = await tentar(() => api().ler_trainer(fTrainer.value.trim()));
+  if (!fNome.value) fNome.value = r.nome;
+  if (!r.cheats.length) return avisar("Trainer de formato antigo: cadastre os cheats à mão", true);
+  if (preencher) fCheats.value = r.cheats.map(c => `${c.nome} = ${c.tecla}`).join("\n");
+  avisar(`${r.cheats.length} cheats lidos do trainer`);
+}
+
+async function importarPasta() {
+  const r = await tentar(() => api().importar_pasta());
+  if (!r) return;
+  await carregar(); sugerirFaltantes();
+  avisar(r.novos ? `${r.novos} jogo${r.novos>1?"s":""} importado${r.novos>1?"s":""}` + (r.sem_lista.length ? ` (${r.sem_lista.length} sem lista: cadastre à mão)` : "")
+                 : "Nenhum trainer novo nessa pasta", !r.novos);
+}
+
+async function salvarJogo(e) {
+  e.preventDefault();
+  const jogo = await tentar(() => api().salvar_jogo({id: editId, nome: fNome.value.trim(), trainer: fTrainer.value.trim(),
+    jogo: fJogo.value.trim(), capa: fCapa.value.trim(), cheats_texto: fCheats.value}), "Jogo salvo");
+  selId = jogo.id; fecharModal(); await carregar(); sugerirFaltantes();
+}
+
+// janelinha "o que este cheat faz": descrição em português; a nota original do trainer fica embaixo
+function descrever(i) {
+  const j = jogos.find(x => x.id === selId), c = j.cheats[i];
+  const desc = (j.descricoes || {})[c.tecla.toLowerCase().replace(/ /g, "")];
+  dNome.textContent = c.nome; dTecla.textContent = c.tecla;
+  dTipo.textContent = c.tipo === "acao" ? "Ação única: cada clique faz uma vez" : "Liga e desliga";
+  dTipo.className = "dica-tipo" + (c.tipo === "acao" ? " acao" : "");
+  dTexto.textContent = desc || c.info || "Ainda sem descrição para este cheat.";
+  dOrig.textContent = desc && c.info ? "Nota do trainer: " + c.info : "";
+  veuDica.classList.add("aberto");
+}
+function fecharDica() { veuDica.classList.remove("aberto"); }
+
+async function sugerirDeNovo() {
+  if (!editId) return avisar("Salve o jogo primeiro: a capa é buscada sozinha", true);
+  const j = await tentar(() => api().sugerir(editId, true));
+  fCapa.value = j.capa || "";
+  await carregar(); avisar(j.capa ? "Capa e fundo da Steam aplicados" : "Não achei esse jogo na Steam", !j.capa);
+}
+
+// SteamGridDB: capas e fundos feitos pela comunidade
+async function abrirGaleria(tipo) {
+  if (!editId) return avisar("Salve o jogo primeiro", true);
+  const g = document.getElementById("galeria"), tem = await api().sgdb_chave();
+  veuGaleria.classList.add("aberto");
+  semChave.style.display = tem ? "none" : ""; comChave.style.display = tem ? "" : "none";
+  if (!tem) return;
+  abaCapa.classList.toggle("sel", tipo === "capa"); abaFundo.classList.toggle("sel", tipo === "fundo");
+  g.className = "galeria" + (tipo === "fundo" ? " larga" : "");
+  g.innerHTML = `<p style="color:var(--sub)">Buscando...</p>`;
+  try {
+    const ops = await api().sgdb_opcoes(editId, tipo);
+    g.innerHTML = ops.length ? ops.map(o => `<button type="button" onclick="usarArte('${esc(o.url)}','${tipo}')"><img loading="lazy" src="${esc(o.thumb)}"></button>`).join("")
+                             : `<p style="color:var(--sub)">Nenhuma opção para esse nome. Confira o nome do jogo no Editar.</p>`;
+  } catch (e) { g.innerHTML = `<p style="color:var(--sub)">Não consegui falar com o SteamGridDB. Confira a chave ou a internet.</p>`; }
+}
+function fecharGaleria() { veuGaleria.classList.remove("aberto"); }
+async function salvarChave() {
+  if (!fChave.value.trim()) return avisar("Cole a chave primeiro", true);
+  await api().sgdb_chave(fChave.value); abrirGaleria("capa");
+}
+async function usarArte(url, tipo) {
+  const j = await tentar(() => api().usar_arte(editId, url, tipo), tipo === "capa" ? "Capa trocada" : "Fundo trocado");
+  if (tipo === "capa") fCapa.value = j.capa;
+  await carregar();
+}
+
+async function localDoJogo(acao) {
+  const r = await tentar(() => api().local(selId, acao));
+  if (acao === "abrir" && !r) return avisar("Pasta não encontrada: escolha o local do jogo", true);
+  if (acao === "trocar" && r) { await carregar(); avisar("Local do jogo salvo"); }
+}
+
+// busca capa, fundo e local dos jogos ainda não vistos, um por vez, sem travar a tela
+async function sugerirFaltantes() {
+  for (const j of jogos.filter(x => (x.sugerido || 0) < 2)) {
+    try { await api().sugerir(j.id); } catch (e) {}
+  }
+  if (jogos.some(x => (x.sugerido || 0) < 2)) await carregar();
+}
+
+async function excluir() {
+  const j = jogos.find(x => x.id === editId);
+  if (!confirm(`Tirar "${j.nome}" do Prisma? O trainer continua no seu PC.`)) return;
+  await tentar(() => api().excluir_jogo(editId), "Jogo removido");
+  fecharModal(); await carregar();
+}
+
+// ---------- janela e gaveta ----------
+const estreita = () => matchMedia("(max-width:860px)").matches;
+function alternarLateral(abrir) {
+  if (estreita()) return document.body.classList.toggle("gaveta", abrir);
+  const recolher = abrir === undefined ? !document.body.classList.contains("recolhida") : !abrir;
+  document.body.classList.toggle("recolhida", recolher);
+  api().preferencia("lateral_recolhida", recolher);
+}
+async function alternarMax() { marcarMax(await api().maximizar()); }
+function marcarMax(m) { document.body.classList.toggle("max", m); bMax.innerHTML = m ? "&#10697;" : "&#9633;"; bMax.title = m ? "Restaurar" : "Maximizar"; }
+document.querySelectorAll(".alca").forEach(a => a.addEventListener("mousedown", e => { e.preventDefault(); api().arrastar(a.dataset.ht); }));
+barra.addEventListener("mousedown", e => {
+  if (e.button || e.target.closest("button") || document.body.classList.contains("max")) return;
+  e.preventDefault(); api().arrastar(2);
+});
+barra.addEventListener("dblclick", e => { if (!e.target.closest("button")) alternarMax(); });
+let tAjuste;
+addEventListener("resize", () => { clearTimeout(tAjuste); tAjuste = setTimeout(async () => marcarMax(await api().maximizada()), 150); });
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { fecharModal(); fecharDica(); fecharGaleria(); document.body.classList.remove("gaveta"); }
+  if (e.key === "F11") { e.preventDefault(); alternarMax(); }
+});
+window.addEventListener("pywebviewready", async () => {
+  document.body.classList.toggle("recolhida", !!(await api().preferencia("lateral_recolhida")));
+  marcarMax(await api().maximizada());
+  selId = await api().inicio() || null;  // voltou como administrador: já mostra o jogo escolhido
+  await carregar(); sugerirFaltantes();
+  if (selId) setTimeout(conferirTrainers, 1500);
+});
+</script>
+</body>
+</html>
