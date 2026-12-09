@@ -6,3 +6,5 @@ capas/
 # bibliotecas instaladas localmente (pip install -r requirements.txt)
 libs/
 __pycache__/
+dist/
+build/

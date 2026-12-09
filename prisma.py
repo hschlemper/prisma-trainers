@@ -2,7 +2,9 @@
 import base64, codecs, ctypes, json, mimetypes, os, re, sys, time, uuid
 from pathlib import Path
 
-PASTA = Path(__file__).resolve().parent
+CONGELADO = getattr(sys, "frozen", False)  # rodando como .exe (PyInstaller)
+PASTA = Path(sys.executable).parent if CONGELADO else Path(__file__).resolve().parent  # dados: ao lado do .exe
+RECURSOS = Path(getattr(sys, "_MEIPASS", PASTA))  # interface, logo e ícone: dentro do pacote
 sys.path.insert(0, str(PASTA / "libs"))  # bibliotecas próprias: abre igual como usuário ou administrador
 BIBLIOTECA = PASTA / "biblioteca.json"
 PASTA_TRAINERS = r"D:\Games"
@@ -207,8 +209,8 @@ def admin():
 
 def reabrir_como_admin(id_):
     """Um único aviso do Windows: o Prisma volta como administrador já abrindo o trainer do jogo."""
-    r = ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, f'"{Path(__file__).resolve()}" --trainer {id_}',
-                                            str(PASTA), 1)
+    args = f"--trainer {id_}" if CONGELADO else f'"{Path(__file__).resolve()}" --trainer {id_}'
+    r = ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, args, str(PASTA), 1)
     if r <= 32:
         raise OSError("Sem permissão de administrador o Prisma não consegue controlar o trainer.")
 
@@ -730,7 +732,7 @@ if __name__ == "__main__":
         print("  já estava aberto: só trouxe para a frente", flush=True)
         sys.exit()
     import webview
-    janela = webview.create_window("Prisma Trainers", str(PASTA / "interface.html"), js_api=Api(),
+    janela = webview.create_window("Prisma Trainers", str(RECURSOS / "interface.html"), js_api=Api(),
                                    width=1180, height=740, min_size=(520, 420),
                                    frameless=True, easy_drag=False, background_color="#0b0d1a")
 
@@ -739,7 +741,7 @@ if __name__ == "__main__":
         from System.Drawing import Icon
 
         def icone():
-            janela.native.Icon = Icon(str(PASTA / "prisma.ico"))
+            janela.native.Icon = Icon(str(RECURSOS / "prisma.ico"))
         janela.native.Invoke(Action(icone))
         janela.native.Invoke(Action(ativar_encaixe))  # trocar o tratamento da janela só na linha dela
         restaurar_geometria()
